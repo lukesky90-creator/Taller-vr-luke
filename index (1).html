@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TALLER XR 1.1</title>
+
+<script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+        background: #101714;
+        color: #b8e6c5;
+    }
+
+    #interface {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        z-index: 1000;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        max-width: calc(100vw - 24px);
+    }
+
+    button {
+        background: rgba(12, 29, 21, 0.92);
+        color: #a9e8b8;
+        border: 1px solid #55a66b;
+        padding: 10px 13px;
+        font-size: 12px;
+        cursor: pointer;
+        border-radius: 3px;
+    }
+
+    button:active {
+        background: #356d46;
+    }
+
+    #status {
+        position: fixed;
+        bottom: 12px;
+        left: 12px;
+        z-index: 1000;
+        padding: 8px 12px;
+        font-size: 11px;
+        color: #91cfa2;
+        background: rgba(0, 15, 8, 0.8);
+        border: 1px solid #315c3c;
+    }
+
+    #imageInput {
+        display: none;
+    }
+
+    #title {
+        position: fixed;
+        right: 15px;
+        top: 15px;
+        z-index: 1000;
+        color: #9bd9a9;
+        font-size: 12px;
+        letter-spacing: 3px;
+        text-shadow: 0 0 8px #4b9c62;
+        pointer-events: none;
+    }
+
+    @media (max-width: 600px) {
+        button {
+            padding: 8px 10px;
+            font-size: 10px;
+        }
+
+        #title {
+            display: none;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div id="interface">
+    <button id="vrButton">ENTRAR VR</button>
+    <button id="arButton">ENTRAR MR</button>
+    <button id="previousButton">◀ PAISAJE</button>
+    <button id="nextButton">PAISAJE ▶</button>
+    <button id="imageButton">CARGAR IMAGEN</button>
+    <button id="stationsButton">ESTACIONES</button>
+    <button id="windowButton">VENTANA</button>
+</div>
+
+<div id="title">TALLER XR // 1.1</div>
+
+<div id="status">SISTEMA INICIALIZADO</div>
+
+<input type="file" id="imageInput" accept="image/*">
+
+<a-scene
+    id="scene"
+    renderer="alpha: true; antialias: true; colorManagement: true"
+    background="transparent: true"
+    webxr="
+        referenceSpaceType: local-floor;
+        optionalFeatures: local-floor, bounded-floor, hand-tracking, hit-test
+    "
+    vr-mode-ui="enabled: false"
+    embedded
+>
+
+    <a-assets timeout="15000">
+
+        <a-mixin
+            id="metal"
+            material="color: #303b37; metalness: 0.7; roughness: 0.35">
+        </a-mixin>
+
+        <a-mixin
+            id="green"
+            material="color: #244c35; roughness: 0.7">
+        </a-mixin>
+
+        <a-mixin
+            id="glow"
+            material="color: #7ee99a; emissive: #287d42; emissiveIntensity: 0.7">
+        </a-mixin>
+
+    </a-assets>
+
+    <!-- CÁMARA -->
+
+    <a-entity id="cameraRig">
+        <a-camera
+            id="camera"
+            position="0 1.65 4"
+            wasd-controls-enabled="false"
+            look-controls="enabled: true">
+        </a-camera>
+    </a-entity>
+
+    <!-- CONTROLADORES VR -->
+
+    <a-entity
+        id="leftController"
+        laser-controls="hand: left"
+        raycaster="objects: .clickable; far: 15">
+    </a-entity>
+
+    <a-entity
+        id="rightController"
+        laser-controls="hand: right"
+        raycaster="objects: .clickable; far: 15">
+    </a-entity>
+
+
+    <!-- HABITACIÓN VIRTUAL -->
+
+    <a-entity id="roomShell">
+
+        <!-- PISO -->
+
+        <a-box
+            position="0 -0.12 0"
+            width="12"
+            height="0.2"
+            depth="12"
+            color="#242e2a">
+        </a-box>
+
+        <!-- PAREDES -->
+
+        <a-box
+            position="0 2.5 -5.8"
+            width="12"
+            height="5"
+            depth="0.2"
+            color="#303b35">
+        </a-box>
+
+        <a-box
+            position="-5.8 2.5 0"
+            width="0.2"
+            height="5"
+            depth="12"
+            color="#26332d">
+        </a-box>
+
+        <a-box
+            position="5.8 2.5 0"
+            width="0.2"
+            height="5"
+            depth="12"
+            color="#26332d">
+        </a-box>
+
+        <a-box
+            position="0 5.05 0"
+            width="12"
+            height="0.2"
+            depth="12"
+            color="#1b2520">
+        </a-box>
+
+        <!-- ESTRUCTURA METÁLICA -->
+
+        <a-box position="0 0.15 -5.65"
+            width="11.5" height="0.12" depth="0.12"
+            color="#52645a"></a-box>
+
+        <a-box position="-5.65 2.5 0"
+            width="0.12" height="5" depth="11.5"
+            color="#52645a"></a-box>
+
+        <a-box position="5.65 2.5 0"
+            width="0.12" height="5" depth="11.5"
+            color="#52645a"></a-box>
+
+        <!-- ILUMINACIÓN -->
+
+        <a-entity
+            light="type: ambient; intensity: 0.65; color: #c8e8d0">
+        </a-entity>
+
+        <a-entity
+            light="type: directional; intensity: 0.8"
+            position="-3 5 3">
+        </a-entity>
+
+        <a-entity
+            light="type: point; intensity: 0.7; distance: 12"
+            position="0 4 -1">
+        </a-entity>
+
+    </a-entity>
+
+
+    <!-- ILUMINACIÓN GENERAL -->
+
+    <a-entity
+        light="type: ambient; intensity: 0.45; color: #d5eadb">
+    </a-entity>
+
+
+    <!-- MESA CENTRAL -->
+
+    <a-entity id="centralTable" position="0 0 0">
+
+        <a-box
+            position="0 0.85 0"
+            width="2.8"
+            height="0.12"
+            depth="1.4"
+            color="#48534e">
+        </a-box>
+
+        <a-box
+            position="-1.2 0.4 -0.5"
+            width="0.1"
+            height="0.8"
+            depth="0.1"
+            color="#242b27">
+        </a-box>
+
+        <a-box
+            position="1.2 0.4 -0.5"
+            width="0.1"
+            height="0.8"
+            depth="0.1"
+            color="#242b27">
+        </a-box>
+
+        <a-box
+            position="-1.2 0.4 0.5"
+            width="0.1"
+            height="0.8"
+            depth="0.1"
+            color="#242b27">
+        </a-box>
+
+        <a-box
+            position="1.2 0.4 0.5"
+            width="0.1"
+            height="0.8"
+            depth="0.1"
+            color="#242b27">
+        </a-box>
+
+    </a-entity>
+
+
+    <!-- VENTANA PANORÁMICA -->
+
+    <a-entity id="windowStation" position="0 2.6 -5.45">
+
+        <a-box
+            position="0 0 0"
+            width="4.6"
+            height="2.8"
+            depth="0.18"
+            color="#17231d">
+        </a-box>
+
+        <a-plane
+            id="windowImage"
+            position="0 0 0.105"
+            width="4.25"
+            height="2.45"
+            material="
+                shader: flat;
+                color: white;
+                side: double;
+                transparent: false
+            ">
+        </a-plane>
+
+        <a-box
+            position="0 1.42 0.15"
+            width="4.7"
+            height="0.08"
+            depth="0.12"
+            color="#55745e">
+        </a-box>
+
+        <a-box
+            position="0 -1.42 0.15"
+            width="4.7"
+            height="0.08"
+            depth="0.12"
+            color="#55745e">
+        </a-box>
+
+        <a-box
+            position="-2.3 0 0.15"
+            width="0.08"
+            height="2.8"
+            depth="0.12"
+            color="#55745e">
+        </a-box>
+
+        <a-box
+            position="2.3 0 0.15"
+            width="0.08"
+            height="2.8"
+            depth="0.12"
+            color="#55745e">
+        </a-box>
+
+    </a-entity>
+
+
+    <!-- ESTACIONES DE TRABAJO -->
+
+    <a-entity id="workstations">
+
+
+        <!-- ELECTRÓNICA -->
+
+        <a-entity position="-3.8 0 -2.2">
+
+            <a-box
+                position="0 0.85 0"
+                width="1.8"
+                height="0.12"
+                depth="1"
+                color="#485b50">
+            </a-box>
+
+            <a-box
+                position="0 1.1 -0.35"
+                width="0.7"
+                height="0.4"
+                depth="0.12"
+                color="#202b25">
+            </a-box>
+
+            <a-plane
+                position="0 1.1 -0.275"
+                width="0.58"
+                height="0.28"
+                material="color: #153d28; emissive: #286b3d">
+            </a-plane>
+
+            <a-text
+                value="ELECTRONICA"
+                position="0 1.5 0"
+                align="center"
+                color="#9ce7ad"
+                width="3">
+            </a-text>
+
+            <a-box
+                position="-0.45 0.98 0.1"
+                width="0.45"
+                height="0.08"
+                depth="0.35"
+                color="#244b35">
+            </a-box>
+
+            <a-cylinder
+                position="0.4 1.02 0.1"
+                radius="0.04"
+                height="0.35"
+                rotation="0 0 90"
+                color="#d0d0b0">
+            </a-cylinder>
+
+        </a-entity>
+
+
+        <!-- MECÁNICA -->
+
+        <a-entity position="3.8 0 -2.2">
+
+            <a-box
+                position="0 0.85 0"
+                width="1.8"
+                height="0.12"
+                depth="1"
+                color="#485b50">
+            </a-box>
+
+            <a-cylinder
+                position="-0.35 1.1 0"
+                radius="0.32"
+                height="0.12"
+                rotation="90 0 0"
+                color="#9aab9e">
+            </a-cylinder>
+
+            <a-cylinder
+                position="0.35 1.1 0"
+                radius="0.18"
+                height="0.12"
+                rotation="90 0 0"
+                color="#b3c0b5">
+            </a-cylinder>
+
+            <a-text
+                value="MECANICA"
+                position="0 1.5 0"
+                align="center"
+                color="#9ce7ad"
+                width="3">
+            </a-text>
+
+            <a-torus
+                position="0 1.15 0.25"
+                radius="0.18"
+                radius-tubular="0.025"
+                color="#d2b66c">
+            </a-torus>
+
+        </a-entity>
+
+
+        <!-- BOCETADO -->
+
+        <a-entity position="-3.8 0 2.2">
+
+            <a-box
+                position="0 0.85 0"
+                width="1.8"
+                height="0.12"
+                depth="1"
+                color="#485b50">
+            </a-box>
+
+            <a-plane
+                position="0 0.925 0"
+                rotation="-90 0 0"
+                width="0.8"
+                height="0.65"
+                color="#d9d9c8">
+            </a-plane>
+
+            <a-cylinder
+                position="0.45 1.03 0.15"
+                radius="0.025"
+                height="0.45"
+                rotation="0 0 35"
+                color="#d7bd80">
+            </a-cylinder>
+
+            <a-text
+                value="BOCETADO"
+                position="0 1.5 0"
+                align="center"
+                color="#9ce7ad"
+                width="3">
+            </a-text>
+
+        </a-entity>
+
+
+        <!-- LABORATORIO LIBRE -->
+
+        <a-entity position="3.8 0 2.2">
+
+            <a-box
+                position="0 0.85 0"
+                width="1.8"
+                height="0.12"
+                depth="1"
+                color="#485b50">
+            </a-box>
+
+            <a-sphere
+                position="0 1.2 0"
+                radius="0.2"
+                color="#799c81">
+            </a-sphere>
+
+            <a-box
+                position="-0.35 1.1 0"
+                width="0.25"
+                height="0.25"
+                depth="0.25"
+                color="#b0a46c">
+            </a-box>
+
+            <a-text
+                value="INVENTOS"
+                position="0 1.5 0"
+                align="center"
+                color="#9ce7ad"
+                width="3">
+            </a-text>
+
+        </a-entity>
+
+    </a-entity>
+
+
+    <!-- CONTROLES TRIDIMENSIONALES -->
+
+    <a-entity id="worldControls" position="0 1.35 -2.7">
+
+        <!-- ANTERIOR -->
+
+        <a-entity
+            id="previous3D"
+            class="clickable"
+            position="-1.1 0 0">
+
+            <a-box
+                width="0.85"
+                height="0.32"
+                depth="0.08"
+                color="#244c35"
+                class="clickable">
+            </a-box>
+
+            <a-text
+                value="ANTERIOR"
+                align="center"
+                position="0 0 0.06"
+                width="2.5"
+                color="#a8efb8">
+            </a-text>
+
+        </a-entity>
+
+
+        <!-- SIGUIENTE -->
+
+        <a-entity
+            id="next3D"
+            class="clickable"
+            position="0 0 0">
+
+            <a-box
+                width="0.85"
+                height="0.32"
+                depth="0.08"
+                color="#244c35"
+                class="clickable">
+            </a-box>
+
+            <a-text
+                value="SIGUIENTE"
+                align="center"
+                position="0 0 0.06"
+                width="2.5"
+                color="#a8efb8">
+            </a-text>
+
+        </a-entity>
+
+
+        <!-- VENTANA -->
+
+        <a-entity
+            id="toggleWindow3D"
+            class="clickable"
+            position="1.1 0 0">
+
+            <a-box
+                width="0.85"
+                height="0.32"
+                depth="0.08"
+                color="#244c35"
+                class="clickable">
+            </a-box>
+
+            <a-text
+                value="VENTANA"
+                align="center"
+                position="0 0 0.06"
+                width="2.5"
+                color="#a8efb8">
+            </a-text>
+
+        </a-entity>
+
+        <!-- CARGAR IMAGEN -->
+
+        <a-entity
+            id="loadImage3D"
+            class="clickable"
+            position="0 -0.5 0">
+
+            <a-box
+                width="1.2"
+                height="0.32"
+                depth="0.08"
+                color="#355e40"
+                class="clickable">
+            </a-box>
+
+            <a-text
+                value="CARGAR IMAGEN"
+                align="center"
+                position="0 0 0.06"
+                width="2.5"
+                color="#a8efb8">
+            </a-text>
+
+        </a-entity>
+
+    </a-entity>
+
+
+</a-scene>
+
+
+<script>
+
+(function () {
+
+    const scene = document.querySelector("#scene");
+    const status = document.querySelector("#status");
+    const roomShell = document.querySelector("#roomShell");
+    const windowStation = document.querySelector("#windowStation");
+    const windowImage = document.querySelector("#windowImage");
+    const workstations = document.querySelector("#workstations");
+    const imageInput = document.querySelector("#imageInput");
+
+    let currentLandscape = 0;
+    let customImageURL = null;
+    let isCustomImage = false;
+    let stationsVisible = true;
+    let windowVisible = true;
+
+
+    function setStatus(message) {
+        status.textContent = message;
+    }
+
+
+    // PAISAJES GENERADOS LOCALMENTE
+
+    function svgToData(svg) {
+        return "data:image/svg+xml;charset=utf-8," +
+            encodeURIComponent(svg);
+    }
+
+
+    const landscapes = [
+
+        // MONTAÑAS
+
+        svgToData(`
+        <svg xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 1200 700">
+
+        <defs>
+        <linearGradient id="sky" x2="0" y2="1">
+        <stop stop-color="#7ba7a0"/>
+        <stop offset="1" stop-color="#d2d6ad"/>
+        </linearGradient>
+        </defs>
+
+        <rect width="1200" height="700" fill="url(#sky)"/>
+
+        <circle cx="900" cy="150" r="65"
+        fill="#e9e3ae"/>
+
+        <path d="M0 530 L260 150 L500 530
+        L730 180 L1100 550 L1200 390
+        L1200 700 L0 700Z"
+        fill="#536e66"/>
+
+        <path d="M180 270 L260 150 L340 280
+        L270 250 L240 280Z"
+        fill="#e2e4d1"/>
+
+        <path d="M600 350 L730 180 L850 370
+        L740 300 L690 360Z"
+        fill="#d7dfce"/>
+
+        <path d="M0 560 Q300 480 600 570
+        T1200 550 L1200 700 L0 700Z"
+        fill="#263f34"/>
+
+        </svg>
+        `),
+
+
+        // BOSQUE
+
+        svgToData(`
+        <svg xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 1200 700">
+
+        <defs>
+        <linearGradient id="s" x2="0" y2="1">
+        <stop stop-color="#9ab49a"/>
+        <stop offset="1" stop-color="#354c3c"/>
+        </linearGradient>
+        </defs>
+
+        <rect width="1200" height="700" fill="url(#s)"/>
+
+        <circle cx="600" cy="180" r="90"
+        fill="#d4d7a2" opacity=".6"/>
+
+        <g fill="#183e2a">
+
+        <path d="M0 700 L100 80 L220 700Z"/>
+        <path d="M130 700 L290 20 L440 700Z"/>
+        <path d="M340 700 L480 120 L620 700Z"/>
+        <path d="M570 700 L730 20 L880 700Z"/>
+        <path d="M760 700 L920 80 L1080 700Z"/>
+        <path d="M980 700 L1110 30 L1250 700Z"/>
+
+        </g>
+
+        <rect y="570" width="1200" height="130"
+        fill="#182f22"/>
+
+        </svg>
+        `),
+
+
+        // DESIERTO
+
+        svgToData(`
+        <svg xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 1200 700">
+
+        <defs>
+        <linearGradient id="s" x2="0" y2="1">
+        <stop stop-color="#b6a17c"/>
+        <stop offset="1" stop-color="#e7c88e"/>
+        </linearGradient>
+        </defs>
+
+        <rect width="1200" height="700" fill="url(#s)"/>
+
+        <circle cx="900" cy="180" r="75"
+        fill="#f4dfaa"/>
+
+        <path d="M0 450 Q300 300 600 450
+        T1200 420 L1200 700 L0 700Z"
+        fill="#b57e4c"/>
+
+        <path d="M0 550 Q350 420 700 560
+        T1200 520 L1200 700 L0 700Z"
+        fill="#865d3c"/>
+
+        <path d="M180 600 L180 450
+        M140 500 L180 450 L220 500
+        M180 480 L120 430
+        M180 480 L240 420"
+        stroke="#405a35" stroke-width="20"
+        fill="none"/>
+
+        </svg>
+        `),
+
+
+        // NOCHE
+
+        svgToData(`
+        <svg xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 1200 700">
+
+        <defs>
+        <linearGradient id="s" x2="0" y2="1">
+        <stop stop-color="#111e39"/>
+        <stop offset="1" stop-color="#485a69"/>
+        </linearGradient>
+        </defs>
+
+        <rect width="1200" height="700" fill="url(#s)"/>
+
+        <circle cx="850" cy="170" r="75"
+        fill="#d9dfc4"/>
+
+        <g fill="#e6e9cf">
+
+        <circle cx="150" cy="120" r="4"/>
+        <circle cx="300" cy="200" r="3"/>
+        <circle cx="450" cy="100" r="4"/>
+        <circle cx="600" cy="170" r="3"/>
+        <circle cx="1050" cy="100" r="4"/>
+        <circle cx="1100" cy="280" r="3"/>
+        <circle cx="250" cy="300" r="3"/>
+
+        </g>
+
+        <path d="M0 500 L300 260 L550 520
+        L800 300 L1200 500 L1200 700
+        L0 700Z"
+        fill="#172b31"/>
+
+        <path d="M0 590 Q300 530 600 600
+        T1200 580 L1200 700 L0 700Z"
+        fill="#101f23"/>
+
+        </svg>
+        `),
+
+
+        // OCÉANO
+
+        svgToData(`
+        <svg xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 1200 700">
+
+        <defs>
+        <linearGradient id="s" x2="0" y2="1">
+        <stop stop-color="#8baea9"/>
+        <stop offset=".5" stop-color="#b5c6b2"/>
+        <stop offset=".5" stop-color="#3e7c80"/>
+        <stop offset="1" stop-color="#153e4b"/>
+        </linearGradient>
+        </defs>
+
+        <rect width="1200" height="700" fill="url(#s)"/>
+
+        <circle cx="850" cy="180" r="70"
+        fill="#eee3b8"/>
+
+        <path d="M0 450 Q150 400 300 450
+        T600 450 T900 450 T1200 450
+        L1200 700 L0 700Z"
+        fill="#28616a"/>
+
+        <path d="M0 540 Q150 490 300 540
+        T600 540 T900 540 T1200 540"
+        stroke="#8ab7a9"
+        stroke-width="9"
+        fill="none"/>
+
+        <path d="M0 630 Q150 580 300 630
+        T600 630 T900 630 T1200 630"
+        stroke="#6ca19b"
+        stroke-width="7"
+        fill="none"/>
+
+        </svg>
+        `)
+
+    ];
+
+
+    // ACTUALIZACIÓN DE LA VENTANA
+
+    function updateLandscape(index) {
+
+        if (isCustomImage) {
+            isCustomImage = false;
+        }
+
+        currentLandscape =
+            (index + landscapes.length) % landscapes.length;
+
+        const source = landscapes[currentLandscape];
+
+        windowImage.setAttribute("material", {
+            shader: "flat",
+            src: source,
+            side: "double",
+            color: "#ffffff"
+        });
+
+        setStatus(
+            "PAISAJE " +
+            (currentLandscape + 1) +
+            " / " +
+            landscapes.length
+        );
+    }
+
+
+    function nextLandscape() {
+        updateLandscape(currentLandscape + 1);
+    }
+
+
+    function previousLandscape() {
+        updateLandscape(currentLandscape - 1);
+    }
+
+
+    // CARGAR IMAGEN PERSONALIZADA
+
+    function openImageSelector() {
+        imageInput.click();
+    }
+
+
+    imageInput.addEventListener("change", function (event) {
+
+        const file = event.target.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        if (!file.type.startsWith("image/")) {
+            setStatus("ARCHIVO NO VÁLIDO");
+            return;
+        }
+
+        if (customImageURL) {
+            URL.revokeObjectURL(customImageURL);
+        }
+
+        customImageURL = URL.createObjectURL(file);
+        isCustomImage = true;
+
+        windowImage.setAttribute("material", {
+            shader: "flat",
+            src: customImageURL,
+            side: "double",
+            color: "#ffffff"
+        });
+
+        setStatus("IMAGEN PERSONALIZADA CARGADA");
+
+    });
+
+
+    // VISIBILIDAD DE ESTACIONES
+
+    function toggleStations() {
+
+        stationsVisible = !stationsVisible;
+
+        workstations.setAttribute(
+            "visible",
+            stationsVisible
+        );
+
+        setStatus(
+            stationsVisible
+            ? "ESTACIONES ACTIVADAS"
+            : "ESTACIONES OCULTAS"
+        );
+
+    }
+
+
+    // VISIBILIDAD DE VENTANA
+
+    function toggleWindow() {
+
+        windowVisible = !windowVisible;
+
+        windowStation.setAttribute(
+            "visible",
+            windowVisible
+        );
+
+        setStatus(
+            windowVisible
+            ? "VENTANA ACTIVADA"
+            : "VENTANA OCULTA"
+        );
+
+    }
+
+
+    // CONTROLES HTML
+
+    document.querySelector("#previousButton")
+        .addEventListener("click", previousLandscape);
+
+    document.querySelector("#nextButton")
+        .addEventListener("click", nextLandscape);
+
+    document.querySelector("#imageButton")
+        .addEventListener("click", openImageSelector);
+
+    document.querySelector("#stationsButton")
+        .addEventListener("click", toggleStations);
+
+    document.querySelector("#windowButton")
+        .addEventListener("click", toggleWindow);
+
+
+    // CONTROLES TRIDIMENSIONALES
+
+    document.querySelector("#previous3D")
+        .addEventListener("click", previousLandscape);
+
+    document.querySelector("#next3D")
+        .addEventListener("click", nextLandscape);
+
+    document.querySelector("#toggleWindow3D")
+        .addEventListener("click", toggleWindow);
+
+    document.querySelector("#loadImage3D")
+        .addEventListener("click", openImageSelector);
+
+
+    // MODO VR
+
+    async function enterVR() {
+
+        try {
+
+            if (!navigator.xr) {
+                setStatus("WEBXR NO DISPONIBLE");
+                return;
+            }
+
+            const supported =
+                await navigator.xr.isSessionSupported(
+                    "immersive-vr"
+                );
+
+            if (!supported) {
+                setStatus("VR NO SOPORTADO");
+                return;
+            }
+
+            await scene.enterVR();
+
+            setStatus("MODO VR ACTIVADO");
+
+        } catch (error) {
+
+            console.error(error);
+            setStatus("ERROR AL ENTRAR EN VR");
+
+        }
+
+    }
+
+
+    // MODO REALIDAD MIXTA
+
+    async function enterMR() {
+
+        try {
+
+            if (!navigator.xr) {
+                setStatus("WEBXR NO DISPONIBLE");
+                return;
+            }
+
+            const supported =
+                await navigator.xr.isSessionSupported(
+                    "immersive-ar"
+                );
+
+            if (!supported) {
+                setStatus("MR NO SOPORTADO POR EL NAVEGADOR");
+                return;
+            }
+
+            await scene.enterAR();
+
+            setStatus("MODO MR SOLICITADO");
+
+        } catch (error) {
+
+            console.error(error);
+            setStatus("ERROR AL ENTRAR EN MR");
+
+        }
+
+    }
+
+
+    document.querySelector("#vrButton")
+        .addEventListener("click", enterVR);
+
+    document.querySelector("#arButton")
+        .addEventListener("click", enterMR);
+
+
+    // DETECTAR CAMBIOS DE SESIÓN WEBXR
+
+    function configureXRSession() {
+
+        if (!scene.renderer || !scene.renderer.xr) {
+            return;
+        }
+
+        const xrManager = scene.renderer.xr;
+
+        xrManager.addEventListener(
+            "sessionstart",
+            function () {
+
+                const session = xrManager.getSession();
+
+                if (!session) {
+                    return;
+                }
+
+                const isAR =
+                    session.environmentBlendMode === "alpha-blend";
+
+                if (isAR) {
+
+                    // En MR ocultamos la habitación virtual.
+                    roomShell.setAttribute("visible", false);
+
+                    setStatus("REALIDAD MIXTA: ENTORNO REAL");
+
+                } else {
+
+                    // En VR conservamos el taller completo.
+                    roomShell.setAttribute("visible", true);
+
+                    setStatus("REALIDAD VIRTUAL: TALLER COMPLETO");
+
+                }
+
+            }
+        );
+
+
+        xrManager.addEventListener(
+            "sessionend",
+            function () {
+
+                roomShell.setAttribute("visible", true);
+
+                setStatus("SESIÓN FINALIZADA");
+
+            }
+        );
+
+    }
+
+
+    // INICIALIZACIÓN
+
+    scene.addEventListener("loaded", function () {
+
+        updateLandscape(0);
+
+        configureXRSession();
+
+        setStatus("TALLER XR 1.1 LISTO");
+
+    });
+
+
+    // PREVENIR ERRORES DE VISIBILIDAD EN MR
+
+    scene.addEventListener("enter-vr", function () {
+
+        setStatus("SESIÓN XR INICIADA");
+
+    });
+
+
+    scene.addEventListener("exit-vr", function () {
+
+        roomShell.setAttribute("visible", true);
+
+        setStatus("REGRESANDO AL ENTORNO NORMAL");
+
+    });
+
+
+})();
+
+</script>
+
+</body>
+</html>
