@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TALLER XR 2.4</title>
+<script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;overflow:hidden;background:#101914;
+    color:#a9e8b8;font-family:Arial,sans-serif
+}
+#menu{
+    position:fixed;top:10px;left:10px;z-index:1000;
+    display:flex;flex-wrap:wrap;gap:5px;
+    max-width:calc(100vw - 20px)
+}
+button{
+    background:rgba(20,39,28,.9);
+    border:1px solid #568d65;color:#b9edc4;
+    padding:6px 9px;font-size:10px;
+    cursor:pointer;border-radius:2px
+}
+button:active{background:#4b8058;transform:scale(.95)}
+button.is-selected{background:#396944;border-color:#a9e8b8}
+#status{
+    position:fixed;bottom:10px;left:10px;z-index:1000;
+    background:rgba(0,15,8,.85);border:1px solid #416d4c;
+    padding:8px 12px;font-size:11px
+}
+#brand{
+    position:fixed;right:14px;top:14px;z-index:1000;
+    font-size:12px;letter-spacing:3px;pointer-events:none
+}
+#fileInput{display:none}
+</style>
+</head>
+
+<body>
+
+<div id="menu">
+    <button id="vrButton">ENTRAR VR</button>
+    <button id="mrButton">ENTRAR MR</button>
+    <button data-station="electronics">ELECTRÓNICA</button>
+    <button data-station="mechanics">MECÁNICA</button>
+    <button data-station="drawing">BOCETADO</button>
+    <button data-station="laboratory">LABORATORIO</button>
+    <button data-station="recreation">RECREACIÓN</button>
+    <button id="previousButton">◀ PAISAJE</button>
+    <button id="nextButton">PAISAJE ▶</button>
+    <button id="imageButton">CARGAR IMAGEN</button>
+    <button id="saveButton">GUARDAR MESA</button>
+</div>
+
+<div id="brand">TALLER XR // 2.4</div>
+<div id="status">SISTEMA INICIALIZADO</div>
+<input id="fileInput" type="file" accept="image/*">
+
+<a-scene
+    id="scene"
+    renderer="alpha:true; antialias:true; colorManagement:true"
+    background="transparent:true"
+    vr-mode-ui="enabled:false"
+    webxr="referenceSpaceType:local-floor; optionalFeatures:local-floor,bounded-floor,hand-tracking"
+>
+
+<a-assets></a-assets>
+
+<a-entity id="cameraRig">
+    <a-camera id="camera" position="0 1.6 0"
+        look-controls="enabled:true"
+        wasd-controls-enabled="false">
+        <a-entity id="handHud" position="-0.57 -0.30 -1.15" visible="false">
+            <a-plane width="0.75" height="0.34"
+                material="color:#06130e;opacity:0.9;shader:flat"></a-plane>
+            <a-text id="handHudText"
+                value="TALLER XR // TRACKING"
+                position="-0.35 0.13 0.012"
+                width="0.68" color="#8ee3a1"
+                anchor="left" baseline="top"></a-text>
+        </a-entity>
+    </a-camera>
+</a-entity>
+
+<a-entity id="leftController"
+    laser-controls="hand:left"
+    raycaster="objects:.clickable;far:5"></a-entity>
+
+<a-entity id="rightController"
+    laser-controls="hand:right"
+    raycaster="objects:.clickable;far:5"></a-entity>
+
+<a-entity light="type:ambient;intensity:0.9"></a-entity>
+<a-entity light="type:directional;intensity:0.8"
+    position="-2 5 3"></a-entity>
+
+<!-- HABITACIÓN -->
+
+<a-entity id="room">
+    <a-box position="0 -0.1 -2"
+        width="12" height="0.2" depth="12"
+        color="#202b25"></a-box>
+    <a-box position="0 3 -6"
+        width="12" height="6" depth="0.15"
+        color="#26362d"></a-box>
+    <a-box position="-6 3 -2"
+        width="0.15" height="6" depth="12"
+        color="#26362d"></a-box>
+    <a-box position="6 3 -2"
+        width="0.15" height="6" depth="12"
+        color="#26362d"></a-box>
+</a-entity>
+
+<!-- MESA -->
+
+<a-entity id="workstation" position="0 0.65 -1.25">
+
+    <a-box position="0 0 0"
+        width="1.8" height="0.09" depth="1.1"
+        color="#46564c"></a-box>
+
+    <a-box position="-0.78 -0.37 -0.43"
+        width="0.07" height="0.7" depth="0.07"
+        color="#26322b"></a-box>
+    <a-box position="0.78 -0.37 -0.43"
+        width="0.07" height="0.7" depth="0.07"
+        color="#26322b"></a-box>
+    <a-box position="-0.78 -0.37 0.43"
+        width="0.07" height="0.7" depth="0.07"
+        color="#26322b"></a-box>
+    <a-box position="0.78 -0.37 0.43"
+        width="0.07" height="0.7" depth="0.07"
+        color="#26322b"></a-box>
+
+    <!-- ELECTRÓNICA -->
+
+    <a-entity id="electronics">
+        <a-box position="0 0.13 -0.22"
+            width="0.55" height="0.12" depth="0.32"
+            color="#1c3025"></a-box>
+        <a-box position="0 0.31 -0.32"
+            width="0.55" height="0.28" depth="0.07"
+            color="#17251d"></a-box>
+        <a-plane position="0 0.31 -0.275"
+            width="0.45" height="0.18"
+            material="color:#153d25;emissive:#236c39"></a-plane>
+        <a-text value="OSCILOSCOPIO"
+            position="0 0.32 -0.23"
+            align="center" width="1.2"
+            color="#a9efb9"></a-text>
+        <a-box position="-0.48 0.08 0.18"
+            width="0.55" height="0.035" depth="0.32"
+            color="#deded0"></a-box>
+        <a-text value="PROTOBOARD"
+            position="-0.48 0.12 0.18"
+            align="center" width="1.1"
+            color="#26372c"></a-text>
+        <a-text value="ELECTRÓNICA"
+            position="0 0.08 0.48"
+            align="center" width="2"
+            color="#8ee3a1"></a-text>
+    </a-entity>
+
+    <!-- MECÁNICA -->
+
+    <a-entity id="mechanics" visible="false">
+        <a-torus position="-0.35 0.16 -0.05"
+            rotation="90 0 0" radius="0.22"
+            radius-tubular="0.045" color="#b8c2b9"></a-torus>
+        <a-cylinder position="-0.35 0.16 -0.05"
+            rotation="90 0 0" radius="0.07"
+            height="0.09" color="#66786c"></a-cylinder>
+        <a-torus position="0.15 0.16 -0.05"
+            rotation="90 0 0" radius="0.13"
+            radius-tubular="0.035" color="#d1b77c"></a-torus>
+        <a-cylinder position="0.15 0.16 -0.05"
+            rotation="90 0 0" radius="0.045"
+            height="0.09" color="#7c704e"></a-cylinder>
+        <a-text value="MECÁNICA"
+            position="0 0.08 0.48"
+            align="center" width="2" color="#8ee3a1"></a-text>
+    </a-entity>
+
+    <!-- BOCETADO -->
+
+    <a-entity id="drawing" visible="false">
+        <a-plane position="0 0.06 0"
+            rotation="-90 0 0"
+            width="0.95" height="0.72"
+            color="#e5e4d6"></a-plane>
+        <a-text value="CUADERNO DE BOCETOS"
+            position="0 0.08 -0.27"
+            rotation="-90 0 0"
+            width="1.2" align="center"
+            color="#26372c"></a-text>
+        <a-text value="BOCETADO"
+            position="0 0.08 0.48"
+            align="center" width="2" color="#8ee3a1"></a-text>
+    </a-entity>
+
+    <!-- LABORATORIO -->
+
+    <a-entity id="laboratory" visible="false">
+        <a-box position="0 0.14 0"
+            width="0.7" height="0.08" depth="0.5"
+            color="#536d5b"></a-box>
+        <a-sphere position="-0.25 0.32 0"
+            radius="0.13" color="#a8c1ad"></a-sphere>
+        <a-box position="0.25 0.3 0"
+            width="0.2" height="0.2" depth="0.2"
+            color="#b6a76e"></a-box>
+        <a-text value="LABORATORIO"
+            position="0 0.08 0.48"
+            align="center" width="2" color="#8ee3a1"></a-text>
+    </a-entity>
+
+    <!-- RECREACIÓN -->
+
+    <a-entity id="recreation" visible="false">
+        <a-box position="0 0.22 0"
+            width="0.85" height="0.12" depth="0.55"
+            color="#1d3526"></a-box>
+        <a-box position="0 0.3 0"
+            width="0.75" height="0.025" depth="0.45"
+            color="#5c9a68"></a-box>
+        <a-sphere position="0 0.39 0.1"
+            radius="0.045" color="#e2e4ce"></a-sphere>
+        <a-text value="ROBCO PINBALL"
+            position="0 0.08 0.48"
+            align="center" width="2" color="#8ee3a1"></a-text>
+    </a-entity>
+
+</a-entity>
+
+<!-- VENTANA PANORÁMICA -->
+
+<a-entity id="panorama" position="0 1.8 -3">
+    <a-box position="0 0 0"
+        width="2.5" height="1.5" depth="0.08"
+        color="#1c2b21"></a-box>
+
+    <a-entity id="landscape0">
+        <a-plane position="0 0 0.055"
+            width="2.35" height="1.35" color="#8da99a"></a-plane>
+        <a-cone position="-0.65 -0.15 0.09"
+            radius-bottom="0.75" height="1" color="#536d60"></a-cone>
+        <a-cone position="0.15 -0.1 0.1"
+            radius-bottom="0.8" height="1.2" color="#687f70"></a-cone>
+        <a-cone position="0.75 -0.2 0.12"
+            radius-bottom="0.7" height="0.9" color="#3e5c4a"></a-cone>
+    </a-entity>
+
+    <a-entity id="landscape1" visible="false">
+        <a-plane position="0 0 0.055"
+            width="2.35" height="1.35" color="#809d82"></a-plane>
+        <a-cylinder position="-0.7 -0.15 0.1"
+            radius="0.08" height="0.8" color="#654d34"></a-cylinder>
+        <a-cone position="-0.7 0.3 0.1"
+            radius-bottom="0.35" height="0.8" color="#234d32"></a-cone>
+        <a-cylinder position="0.1 -0.15 0.1"
+            radius="0.09" height="0.8" color="#654d34"></a-cylinder>
+        <a-cone position="0.1 0.3 0.1"
+            radius-bottom="0.4" height="0.9" color="#315b38"></a-cone>
+    </a-entity>
+
+    <a-entity id="landscape2" visible="false">
+        <a-plane position="0 0 0.055"
+            width="2.35" height="1.35" color="#c6aa7c"></a-plane>
+        <a-sphere position="0.75 0.35 0.1"
+            radius="0.15" color="#f1dfae"></a-sphere>
+        <a-cone position="-0.5 -0.25 0.1"
+            radius-bottom="0.9" height="0.8" color="#a8794b"></a-cone>
+    </a-entity>
+
+    <a-entity id="landscape3" visible="false">
+        <a-plane position="0 0 0.055"
+            width="2.35" height="1.35" color="#192b45"></a-plane>
+        <a-sphere position="0.65 0.35 0.1"
+            radius="0.17" color="#d8dfc6"></a-sphere>
+        <a-cone position="0 -0.3 0.1"
+            radius-bottom="1.2" height="0.7" color="#182b2c"></a-cone>
+    </a-entity>
+
+    <a-entity id="landscape4" visible="false">
+        <a-plane position="0 0 0.055"
+            width="2.35" height="1.35" color="#9ebcb5"></a-plane>
+        <a-plane position="0 -0.3 0.09"
+            width="2.35" height="0.75" color="#286b78"></a-plane>
+        <a-sphere position="0.7 0.35 0.1"
+            radius="0.14" color="#eee0b1"></a-sphere>
+    </a-entity>
+
+    <a-entity id="customView" visible="false">
+        <a-plane id="customPlane"
+            position="0 0 0.07" width="2.35" height="1.35"
+            material="shader:flat;side:double"></a-plane>
+    </a-entity>
+
+    <a-box position="0 0.78 0.08"
+        width="2.6" height="0.06" depth="0.1" color="#526b58"></a-box>
+    <a-box position="0 -0.78 0.08"
+        width="2.6" height="0.06" depth="0.1" color="#526b58"></a-box>
+</a-entity>
+
+<!-- CONTROLES 3D -->
+
+<a-entity id="worldControls" position="0 1.15 -1.1">
+    <a-entity id="previous3D" class="clickable" position="-0.36 0 0">
+        <a-box class="clickable" width="0.29" height="0.13"
+            depth="0.035" color="#315e3d"></a-box>
+        <a-text value="ANTERIOR" position="0 0 0.03"
+            align="center" width="0.82" color="white"></a-text>
+    </a-entity>
+    <a-entity id="next3D" class="clickable" position="0.36 0 0">
+        <a-box class="clickable" width="0.29" height="0.13"
+            depth="0.035" color="#315e3d"></a-box>
+        <a-text value="SIGUIENTE" position="0 0 0.03"
+            align="center" width="0.82" color="white"></a-text>
+    </a-entity>
+    <a-entity id="save3D" class="clickable" position="0 -0.20 0">
+        <a-box class="clickable" width="0.34" height="0.13"
+            depth="0.035" color="#527e50"></a-box>
+        <a-text value="GUARDAR" position="0 0 0.03"
+            align="center" width="0.82" color="white"></a-text>
+    </a-entity>
+</a-entity>
+
+</a-scene>
+
+<script>
+(function(){
+"use strict";
+
+const scene=document.querySelector("#scene");
+const status=document.querySelector("#status");
+const workstation=document.querySelector("#workstation");
+const room=document.querySelector("#room");
+const fileInput=document.querySelector("#fileInput");
+const handHud=document.querySelector("#handHud");
+const handHudText=document.querySelector("#handHudText");
+const THREE=AFRAME.THREE;
+const V=()=>new THREE.Vector3();
+
+function message(text){status.textContent=text;}
+
+/* ESTACIONES */
+
+const stations=["electronics","mechanics","drawing","laboratory","recreation"];
+
+function selectStation(name){
+    stations.forEach(id=>{
+        document.querySelector("#"+id).setAttribute("visible",id===name);
+    });
+    document.querySelectorAll("[data-station]").forEach(button=>{
+        button.classList.toggle("is-selected",button.dataset.station===name);
+    });
+    message("ESTACIÓN: "+name.toUpperCase());
+}
+
+document.querySelectorAll("[data-station]").forEach(button=>{
+    button.addEventListener("click",()=>selectStation(button.dataset.station));
+});
+
+/* MESA */
+
+let tablePosition={x:0,y:0.65,z:-1.25};
+let tableScale=1;
+
+function applyTable(){
+    workstation.setAttribute("position",tablePosition);
+    workstation.setAttribute("scale",{x:tableScale,y:tableScale,z:tableScale});
+}
+
+function saveTable(){
+    localStorage.setItem("TALLER_XR_TABLE_24",JSON.stringify({
+        position:tablePosition,scale:tableScale
+    }));
+    message("MESA GUARDADA");
+}
+
+function loadTable(){
+    try{
+        const saved=JSON.parse(localStorage.getItem("TALLER_XR_TABLE_24"));
+        if(saved){
+            if(saved.position)tablePosition=saved.position;
+            if(typeof saved.scale==="number"){
+                tableScale=Math.max(.45,Math.min(2.2,saved.scale));
+            }
+            applyTable();
+        }
+    }catch(e){}
+}
+
+document.querySelector("#saveButton").addEventListener("click",saveTable);
+document.querySelector("#save3D").addEventListener("click",saveTable);
+
+/* MANIPULACIÓN DE MESA */
+
+let manipulationMode="none";
+let initialDistance=0;
+let initialScale=1;
+let initialMidpoint=null;
+let initialTablePosition=null;
+let initialHandPosition=null;
+
+function controllerPosition(controller){
+    const p=V();
+    controller.object3D.getWorldPosition(p);
+    return p;
+}
+
+function getGripState(){
+    const session=scene.renderer?.xr?.getSession();
+    if(!session)return null;
+    const result={left:false,right:false};
+
+    for(const source of session.inputSources){
+        if(!source.gamepad)continue;
+        if(source.handedness==="left")result.left=!!source.gamepad.buttons[1]?.pressed;
+        if(source.handedness==="right")result.right=!!source.gamepad.buttons[1]?.pressed;
+    }
+    return result;
+}
+
+function updateManipulation(){
+    const grip=getGripState();
+    if(!grip)return;
+
+    const left=controllerPosition(document.querySelector("#leftController"));
+    const right=controllerPosition(document.querySelector("#rightController"));
+
+    if(grip.left&&grip.right){
+        if(manipulationMode!=="scale"){
+            manipulationMode="scale";
+            initialDistance=left.distanceTo(right);
+            initialScale=tableScale;
+            initialMidpoint=left.clone().add(right).multiplyScalar(.5);
+            initialTablePosition={...tablePosition};
+        }else{
+            const d=left.distanceTo(right);
+            if(initialDistance>.05){
+                tableScale=Math.max(.45,Math.min(2.2,initialScale*d/initialDistance));
+            }
+            const mid=left.clone().add(right).multiplyScalar(.5);
+            const delta=mid.clone().sub(initialMidpoint);
+            tablePosition={
+                x:initialTablePosition.x+delta.x,
+                y:initialTablePosition.y+delta.y,
+                z:initialTablePosition.z+delta.z
+            };
+            applyTable();
+        }
+        return;
+    }
+
+    if(grip.left||grip.right){
+        const p=grip.left?left:right;
+        if(manipulationMode!=="move"){
+            manipulationMode="move";
+            initialHandPosition=p.clone();
+            initialTablePosition={...tablePosition};
+        }else{
+            const delta=p.clone().sub(initialHandPosition);
+            tablePosition={
+                x:initialTablePosition.x+delta.x,
+                y:initialTablePosition.y+delta.y,
+                z:initialTablePosition.z+delta.z
+            };
+            tablePosition.y=Math.max(.15,Math.min(2.2,tablePosition.y));
+            tablePosition.x=Math.max(-3,Math.min(3,tablePosition.x));
+            tablePosition.z=Math.max(-4,Math.min(.5,tablePosition.z));
+            applyTable();
+        }
+        return;
+    }
+    manipulationMode="none";
+}
+
+/* FÍSICAS */
+
+const physicsStates=new Map();
+
+const PHYSICS={
+    gravity:9.81,
+    restitution:.24,
+    floorFriction:3.2,
+    tableFriction:3.8,
+    maxDelta:.033
+};
+
+function getTableWorldData(){
+    workstation.object3D.updateMatrixWorld(true);
+    const center=V(),scale=V();
+    workstation.object3D.getWorldPosition(center);
+    workstation.object3D.getWorldScale(scale);
+    return {
+        center,scale,
+        top:center.y+(.045*scale.y),
+        halfWidth:.9*scale.x,
+        halfDepth:.55*scale.z
+    };
+}
+
+function isOnTableFootprint(position,radius,table){
+    return (
+        Math.abs(position.x-table.center.x)<table.halfWidth-radius*.25 &&
+        Math.abs(position.z-table.center.z)<table.halfDepth-radius*.25
+    );
+}
+
+function setWorldPosition(object,worldPosition){
+    const parent=object.object3D.parent;
+    if(!parent)return;
+    parent.updateMatrixWorld(true);
+    object.object3D.position.copy(parent.worldToLocal(worldPosition.clone()));
+}
+
+function isEffectivelyVisible(object){
+    let node=object.object3D;
+    while(node){
+        if(node.visible===false)return false;
+        node=node.parent;
+    }
+    return true;
+}
+
+function updateObjectPhysics(deltaSeconds){
+    if(!physicsStates.size)return;
+
+    const dt=Math.min(Math.max(deltaSeconds,0),PHYSICS.maxDelta);
+    if(dt<=0)return;
+
+    const table=getTableWorldData();
+
+    for(const [object,state] of physicsStates){
+        if(!object.isConnected||!isEffectivelyVisible(object))continue;
+
+        let beingGrabbed=false;
+        for(const grab of activeObjectGrabs.values()){
+            if(grab.object===object){beingGrabbed=true;break;}
+        }
+        if(beingGrabbed)continue;
+
+        object.object3D.updateMatrixWorld(true);
+
+        const position=V();
+        object.object3D.getWorldPosition(position);
+
+        const worldScale=V();
+        object.object3D.getWorldScale(worldScale);
+
+        const radius=state.radius*Math.max(
+            worldScale.x,worldScale.y,worldScale.z
+        );
+
+        const previousY=position.y;
+        const tableFootprint=isOnTableFootprint(position,radius,table);
+        const tableSurface=table.top+radius;
+        const floorSurface=radius;
+
+        if(state.grounded){
+            let support=null;
+
+            if(tableFootprint&&Math.abs(position.y-tableSurface)<.055){
+                support="table";
+                position.y=tableSurface;
+            }else if(Math.abs(position.y-floorSurface)<.055){
+                support="floor";
+                position.y=floorSurface;
+            }
+
+            if(support){
+                state.velocity.y=0;
+                const friction=support==="table"?
+                    PHYSICS.tableFriction:PHYSICS.floorFriction;
+                const damping=Math.exp(-friction*dt);
+
+                state.velocity.x*=damping;
+                state.velocity.z*=damping;
+
+                if(Math.abs(state.velocity.x)<.008)state.velocity.x=0;
+                if(Math.abs(state.velocity.z)<.008)state.velocity.z=0;
+
+                setWorldPosition(object,position);
+                continue;
+            }
+            state.grounded=false;
+        }
+
+        state.velocity.y-=PHYSICS.gravity*dt;
+        position.addScaledVector(state.velocity,dt);
+
+        let collided=false;
+
+        if(tableFootprint&&state.velocity.y<=0&&
+            position.y<tableSurface&&previousY>=tableSurface-.035){
+            position.y=tableSurface;
+            collided=true;
+        }
+
+        if(position.y<floorSurface){
+            position.y=floorSurface;
+            collided=true;
+        }
+
+        if(collided){
+            state.velocity.y=-state.velocity.y*PHYSICS.restitution;
+
+            if(state.velocity.y<.32){
+                state.velocity.y=0;
+                state.grounded=true;
+            }
+
+            const damping=Math.exp(-2.2*dt);
+            state.velocity.x*=damping;
+            state.velocity.z*=damping;
+        }
+
+        setWorldPosition(object,position);
+    }
+}
+
+/* AGARRE DE OBJETOS */
+
+const activeObjectGrabs=new Map();
+const previousTriggerStates=new Map();
+const handPinchStates=new Map();
+const handMissingFrames=new Map();
+
+const PINCH_START=.014;
+const PINCH_RELEASE=.025;
+
+function getGrabbableObjects(){
+    return Array.from(workstation.querySelectorAll(".grabbable"));
+}
+
+function nearestGrabbable(position,maxDistance){
+    let nearest=null,best=maxDistance;
+    const p=V();
+
+    for(const object of getGrabbableObjects()){
+        if(!isEffectivelyVisible(object))continue;
+        object.object3D.getWorldPosition(p);
+        const d=p.distanceTo(position);
+        if(d<best){best=d;nearest=object;}
+    }
+    return nearest;
+}
+
+function setGrabVisual(object,on){
+    if(!object)return;
+    object.setAttribute("color",on?"#d7ff8a":object.dataset.originalColor||"#a9e8b8");
+}
+
+function beginObjectGrab(key,object,position,quaternion=null){
+    if(!object||activeObjectGrabs.has(key))return;
+
+    for(const grab of activeObjectGrabs.values()){
+        if(grab.object===object)return;
+    }
+
+    const parent=object.object3D.parent;
+    parent.updateMatrixWorld(true);
+
+    const worldPosition=V();
+    object.object3D.getWorldPosition(worldPosition);
+
+    const objectQuaternion=new THREE.Quaternion();
+    object.object3D.getWorldQuaternion(objectQuaternion);
+
+    activeObjectGrabs.set(key,{
+        object,parent,
+        offset:worldPosition.sub(position),
+        initialHandQuaternion:quaternion?.clone()||null,
+        initialObjectQuaternion:objectQuaternion,
+        velocity:V(),
+        lastWorldPosition:V(),
+        lastMoveTime:performance.now()
+    });
+
+    const grab=activeObjectGrabs.get(key);
+    object.object3D.getWorldPosition(grab.lastWorldPosition);
+
+    const physics=physicsStates.get(object);
+    if(physics){
+        physics.grounded=false;
+        physics.velocity.set(0,0,0);
+    }
+
+    setGrabVisual(object,true);
+    message("OBJETO AGARRADO");
+}
+
+function moveObjectGrab(key,position,quaternion=null){
+    const grab=activeObjectGrabs.get(key);
+    if(!grab)return;
+
+    const now=performance.now();
+    const worldPosition=position.clone().add(grab.offset);
+    const elapsed=(now-grab.lastMoveTime)/1000;
+
+    if(elapsed>.001&&elapsed<.15){
+        grab.velocity.copy(worldPosition)
+            .sub(grab.lastWorldPosition)
+            .divideScalar(elapsed);
+        if(grab.velocity.length()>4)grab.velocity.setLength(4);
+    }
+
+    grab.lastWorldPosition.copy(worldPosition);
+    grab.lastMoveTime=now;
+
+    grab.parent.updateMatrixWorld(true);
+    const localPosition=grab.parent.worldToLocal(worldPosition.clone());
+    grab.object.object3D.position.copy(localPosition);
+
+    if(quaternion&&grab.initialHandQuaternion){
+        const delta=quaternion.clone().multiply(
+            grab.initialHandQuaternion.clone().invert()
+        );
+        const worldQ=delta.multiply(grab.initialObjectQuaternion.clone());
+        const parentQ=new THREE.Quaternion();
+        grab.parent.getWorldQuaternion(parentQ);
+        grab.object.object3D.quaternion.copy(
+            parentQ.invert().multiply(worldQ)
+        );
+    }
+}
+
+function endObjectGrab(key){
+    const grab=activeObjectGrabs.get(key);
+    if(!grab)return;
+
+    setGrabVisual(grab.object,false);
+
+    const physics=physicsStates.get(grab.object);
+    if(physics){
+        physics.velocity.copy(grab.velocity);
+        physics.grounded=false;
+    }
+
+    activeObjectGrabs.delete(key);
+    message("OBJETO LIBERADO");
+}
+
+/* WEBXR: POSES */
+
+function getXRData(){
+    const xr=scene.renderer?.xr;
+    if(!xr)return null;
+    const frame=xr.getFrame?.();
+    const referenceSpace=xr.getReferenceSpace?.();
+    if(!frame||!referenceSpace)return null;
+    return {frame,referenceSpace};
+}
+
+function jointPose(frame,referenceSpace,hand,name){
+    if(!hand||!hand.get)return null;
+    const space=hand.get(name);
+    if(!space)return null;
+    try{
+        const pose=frame.getJointPose(space,referenceSpace);
+        if(!pose)return null;
+        const p=pose.transform.position;
+        return new THREE.Vector3(p.x,p.y,p.z);
+    }catch(e){return null;}
+}
+
+function jointQuaternion(frame,referenceSpace,hand,name){
+    if(!hand||!hand.get)return null;
+    const space=hand.get(name);
+    if(!space)return null;
+    try{
+        const pose=frame.getJointPose(space,referenceSpace);
+        if(!pose)return null;
+        const q=pose.transform.orientation;
+        return new THREE.Quaternion(q.x,q.y,q.z,q.w).normalize();
+    }catch(e){return null;}
+}
+
+function readPinch(frame,referenceSpace,hand){
+    const thumb=jointPose(frame,referenceSpace,hand,"thumb-tip");
+    const index=jointPose(frame,referenceSpace,hand,"index-finger-tip");
+    if(!thumb||!index)return null;
+    return {
+        position:thumb.clone().add(index).multiplyScalar(.5),
+        distance:thumb.distanceTo(index)
+    };
+}
+
+/* ORIENTACIÓN DE PALMA */
+
+const orientationCache=new Map();
+
+function readPalmOrientation(frame,referenceSpace,hand,side){
+    const wrist=jointPose(frame,referenceSpace,hand,"wrist");
+    const index=jointPose(frame,referenceSpace,hand,"index-finger-metacarpal");
+    const pinky=jointPose(frame,referenceSpace,hand,"pinky-finger-metacarpal");
+    const middle=jointPose(frame,referenceSpace,hand,"middle-finger-metacarpal");
+
+    let q=null;
+
+    if(wrist&&index&&pinky&&middle){
+        const forward=middle.clone().sub(wrist).normalize();
+        const across=pinky.clone().sub(index).normalize();
+        const normal=new THREE.Vector3().crossVectors(across,forward).normalize();
+
+        if(forward.lengthSq()>.5&&across.lengthSq()>.5&&normal.lengthSq()>.5){
+            const correctedAcross=new THREE.Vector3()
+                .crossVectors(forward,normal).normalize();
+            const basis=new THREE.Matrix4().makeBasis(
+                correctedAcross,forward,normal
+            );
+            q=new THREE.Quaternion().setFromRotationMatrix(basis).normalize();
+        }
+    }
+
+    if(!q)q=jointQuaternion(frame,referenceSpace,hand,"wrist");
+
+    if(q){
+        const old=orientationCache.get(side);
+        if(old){
+            if(old.dot(q)<0)q.set(-q.x,-q.y,-q.z,-q.w);
+            old.slerp(q,.45);
+            q=old.clone();
+        }
+        orientationCache.set(side,q.clone());
+        return q;
+    }
+
+    return orientationCache.get(side)?.clone()||null;
+}
+
+/* MANOS ARTICULADAS */
+
+const handModels=new Map();
+
+const jointNames=[
+"wrist",
+"thumb-metacarpal","thumb-phalanx-proximal","thumb-phalanx-distal","thumb-tip",
+"index-finger-metacarpal","index-finger-phalanx-proximal",
+"index-finger-phalanx-intermediate","index-finger-phalanx-distal","index-finger-tip",
+"middle-finger-metacarpal","middle-finger-phalanx-proximal",
+"middle-finger-phalanx-intermediate","middle-finger-phalanx-distal","middle-finger-tip",
+"ring-finger-metacarpal","ring-finger-phalanx-proximal",
+"ring-finger-phalanx-intermediate","ring-finger-phalanx-distal","ring-finger-tip",
+"pinky-finger-metacarpal","pinky-finger-phalanx-proximal",
+"pinky-finger-phalanx-intermediate","pinky-finger-phalanx-distal","pinky-finger-tip"
+];
+
+const fingerChains=[
+["thumb-metacarpal","thumb-phalanx-proximal","thumb-phalanx-distal","thumb-tip"],
+["index-finger-metacarpal","index-finger-phalanx-proximal","index-finger-phalanx-intermediate","index-finger-phalanx-distal","index-finger-tip"],
+["middle-finger-metacarpal","middle-finger-phalanx-proximal","middle-finger-phalanx-intermediate","middle-finger-phalanx-distal","middle-finger-tip"],
+["ring-finger-metacarpal","ring-finger-phalanx-proximal","ring-finger-phalanx-intermediate","ring-finger-phalanx-distal","ring-finger-tip"],
+["pinky-finger-metacarpal","pinky-finger-phalanx-proximal","pinky-finger-phalanx-intermediate","pinky-finger-phalanx-distal","pinky-finger-tip"]
+];
+
+function visibleMaterial(color){
+    return new THREE.MeshBasicMaterial({
+        color,side:THREE.DoubleSide,depthTest:true,depthWrite:true
+    });
+}
+
+function makeBoneMesh(material){
+    return new THREE.Mesh(
+        new THREE.CylinderGeometry(.0105,.012,1,12),
+        material
+    );
+}
+
+function makeHandModel(side){
+    const root=new THREE.Group();
+    root.name="TALLER_HAND_"+side.toUpperCase();
+
+    const skin=visibleMaterial(0xd49b7e);
+    const skinLight=visibleMaterial(0xe4b49a);
+    const dark=visibleMaterial(0x172326);
+    const screenMaterial=visibleMaterial(0x73e5a1);
+
+    const palm=new THREE.Mesh(
+        new THREE.SphereGeometry(1,20,16),skin
+    );
+    palm.scale.set(.048,.062,.019);
+    root.add(palm);
+
+    const knuckles=new THREE.Mesh(
+        new THREE.SphereGeometry(1,20,14),skinLight
+    );
+    knuckles.scale.set(.052,.018,.019);
+    root.add(knuckles);
+
+    const joints={};
+    const bones={};
+
+    for(const name of jointNames){
+        let radius=name==="wrist"?.015:
+            name.endsWith("tip")?.0095:.011;
+
+        const mesh=new THREE.Mesh(
+            new THREE.SphereGeometry(radius,14,12),skinLight
+        );
+        root.add(mesh);
+        joints[name]=mesh;
+    }
+
+    for(const chain of fingerChains){
+        for(let i=0;i<chain.length-1;i++){
+            const key=chain[i]+"|"+chain[i+1];
+            const bone=makeBoneMesh(skin);
+            root.add(bone);
+            bones[key]=bone;
+        }
+    }
+
+    /*
+       Se eliminan el marcador esférico y el aro
+       que antes rodeaban la muñeca.
+       No se crea ningún disco decorativo en esa zona.
+    */
+
+    let watch=null;
+
+    if(side==="left"){
+        watch=new THREE.Group();
+        watch.name="TALLER_WRIST_WATCH";
+
+        const body=new THREE.Mesh(
+            new THREE.BoxGeometry(.064,.052,.012),dark
+        );
+        watch.add(body);
+
+        const screen=new THREE.Mesh(
+            new THREE.PlaneGeometry(.052,.035),screenMaterial
+        );
+        screen.position.z=.007;
+        watch.add(screen);
+
+        const strap1=new THREE.Mesh(
+            new THREE.BoxGeometry(.045,.032,.006),dark
+        );
+        strap1.position.y=.041;
+        watch.add(strap1);
+
+        const strap2=new THREE.Mesh(
+            new THREE.BoxGeometry(.045,.032,.006),dark
+        );
+        strap2.position.y=-.041;
+        watch.add(strap2);
+
+        const canvas=document.createElement("canvas");
+        canvas.width=512;
+        canvas.height=256;
+
+        const ctx=canvas.getContext("2d");
+        const texture=new THREE.CanvasTexture(canvas);
+
+        const display=new THREE.Mesh(
+            new THREE.PlaneGeometry(.052,.035),
+            new THREE.MeshBasicMaterial({map:texture,toneMapped:false})
+        );
+        display.position.z=.008;
+        watch.add(display);
+
+        watch.userData={
+            canvas,ctx,texture,lastSecond:-1
+        };
+
+        root.add(watch);
+    }
+
+    root.userData={joints,bones,palm,knuckles,watch};
+    root.visible=false;
+    scene.object3D.add(root);
+    return root;
+}
+
+function updateWatch(watch){
+    if(!watch)return;
+    const now=new Date();
+    if(watch.userData.lastSecond===now.getSeconds())return;
+
+    watch.userData.lastSecond=now.getSeconds();
+
+    const ctx=watch.userData.ctx;
+    const canvas=watch.userData.canvas;
+
+    ctx.fillStyle="#06110e";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.strokeStyle="#58b985";
+    ctx.lineWidth=5;
+    ctx.strokeRect(5,5,canvas.width-10,canvas.height-10);
+
+    ctx.fillStyle="#8effb2";
+    ctx.textAlign="center";
+    ctx.font="bold 76px monospace";
+    ctx.fillText(
+        new Intl.DateTimeFormat("es-AR",{
+            hour:"2-digit",minute:"2-digit",hour12:false
+        }).format(now),
+        256,125
+    );
+
+    ctx.font="25px monospace";
+    ctx.fillText("TALLER // WRIST OS",256,205);
+    watch.userData.texture.needsUpdate=true;
+}
+
+function updateBone(mesh,a,b){
+    if(!a||!b){mesh.visible=false;return;}
+    const delta=b.clone().sub(a);
+    const length=delta.length();
+    if(length<.001){mesh.visible=false;return;}
+
+    mesh.visible=true;
+    mesh.position.copy(a).add(b).multiplyScalar(.5);
+    mesh.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0,1,0),delta.clone().normalize()
+    );
+    mesh.scale.set(1,length,1);
+}
+
+function updateHandModel(side,hand,frame,referenceSpace){
+    let model=handModels.get(side);
+    if(!model){
+        model=makeHandModel(side);
+        handModels.set(side,model);
+    }
+
+    if(!hand){model.visible=false;return null;}
+
+    const worldPoints={};
+    for(const name of jointNames){
+        worldPoints[name]=jointPose(frame,referenceSpace,hand,name);
+    }
+
+    const wrist=worldPoints.wrist;
+
+    if(!wrist){
+        model.userData.missingFrames=(model.userData.missingFrames||0)+1;
+        if(model.userData.missingFrames>10)model.visible=false;
+        return null;
+    }
+
+    model.userData.missingFrames=0;
+    model.visible=true;
+    model.position.copy(wrist);
+    model.quaternion.identity();
+
+    const localPoints={};
+
+    for(const name of jointNames){
+        const world=worldPoints[name];
+        if(!world){
+            model.userData.joints[name].visible=false;
+            continue;
+        }
+        const local=world.clone().sub(wrist);
+        localPoints[name]=local;
+        const mesh=model.userData.joints[name];
+        mesh.position.copy(local);
+        mesh.visible=true;
+    }
+
+    const index=localPoints["index-finger-metacarpal"];
+    const pinky=localPoints["pinky-finger-metacarpal"];
+    const middle=localPoints["middle-finger-metacarpal"];
+
+    const palmCenter=middle?
+        middle.clone().multiplyScalar(.45):
+        new THREE.Vector3(0,.035,0);
+
+    model.userData.palm.position.copy(palmCenter);
+    model.userData.palm.visible=true;
+
+    const knuckleCenter=(index&&pinky)?
+        index.clone().add(pinky).multiplyScalar(.5):
+        palmCenter.clone();
+
+    model.userData.knuckles.position.copy(knuckleCenter);
+    model.userData.knuckles.visible=true;
+
+    for(const chain of fingerChains){
+        for(let i=0;i<chain.length-1;i++){
+            const a=localPoints[chain[i]];
+            const b=localPoints[chain[i+1]];
+            const mesh=model.userData.bones[chain[i]+"|"+chain[i+1]];
+            updateBone(mesh,a,b);
+        }
+    }
+
+    /*
+       El reloj mantiene su orientación y posición
+       de la versión anterior.
+    */
+
+    if(model.userData.watch){
+        const watch=model.userData.watch;
+        const q=readPalmOrientation(frame,referenceSpace,hand,side);
+        const forearmDirection=new THREE.Vector3(0,-1,0);
+
+        if(q){
+            forearmDirection.applyQuaternion(q);
+            const flip=new THREE.Quaternion().setFromAxisAngle(
+                new THREE.Vector3(0,1,0),Math.PI
+            );
+            watch.quaternion.copy(q).multiply(flip);
+        }else{
+            watch.quaternion.identity();
+        }
+
+        watch.position.copy(forearmDirection).multiplyScalar(.025);
+        watch.position.z-=.018;
+        watch.visible=true;
+        updateWatch(watch);
+    }
+
+    return worldPoints;
+}
+
+/* DIAGNÓSTICO */
+
+let lastDebug=0;
+
+function updateHandDebug(session,frame,referenceSpace){
+    if(performance.now()-lastDebug<180)return;
+    lastDebug=performance.now();
+
+    const lines=["TALLER XR // 2.4"];
+
+    for(const side of ["left","right"]){
+        const source=Array.from(session.inputSources)
+            .find(s=>s.handedness===side);
+
+        if(!source){
+            lines.push(side.toUpperCase()+": SIN INPUT");
+            continue;
+        }
+
+        if(!source.hand){
+            lines.push(side.toUpperCase()+": HAND NO");
+            continue;
+        }
+
+        const wrist=jointPose(frame,referenceSpace,source.hand,"wrist");
+        const model=handModels.get(side);
+
+        lines.push(
+            side.toUpperCase()+" | HAND OK"+
+            " | WRIST "+(wrist?"OK":"NO")+
+            " | MODEL "+(model&&model.visible?"VISIBLE":"NO")+
+            " | WATCH "+
+            (side==="left"&&model?.userData.watch?.visible?"OK":"--")
+        );
+    }
+
+    handHudText.setAttribute("value",lines.join("\n"));
+}
+
+/* AGARRE HÍBRIDO */
+
+function controllerGripPosition(frame,referenceSpace,source){
+    if(!source.gripSpace)return null;
+    const pose=frame.getPose(source.gripSpace,referenceSpace);
+    if(!pose)return null;
+    const p=pose.transform.position;
+    return new THREE.Vector3(p.x,p.y,p.z);
+}
+
+function updateHybridObjectGrabbing(){
+    if(!scene.is("vr-mode")&&!scene.is("ar-mode")){
+        handHud.setAttribute("visible",false);
+        return;
+    }
+
+    const data=getXRData();
+    const session=scene.renderer?.xr?.getSession();
+    if(!data||!session)return;
+
+    const {frame,referenceSpace}=data;
+    handHud.setAttribute("visible",true);
+    const seen=new Set();
+
+    updateHandDebug(session,frame,referenceSpace);
+
+    for(const source of session.inputSources){
+        const side=source.handedness;
+        if(side!=="left"&&side!=="right")continue;
+
+        if(source.gamepad){
+            const key="controller-"+side;
+            seen.add(key);
+
+            const pressed=!!source.gamepad.buttons?.[0]?.pressed;
+            const was=!!previousTriggerStates.get(key);
+            const position=controllerGripPosition(frame,referenceSpace,source);
+
+            if(pressed&&!was&&position){
+                const object=nearestGrabbable(position,.30);
+                if(object)beginObjectGrab(key,object,position);
+            }
+
+            if(pressed&&position)moveObjectGrab(key,position);
+            if(!pressed&&was)endObjectGrab(key);
+            previousTriggerStates.set(key,pressed);
+        }
+
+        if(source.hand){
+            const key="hand-"+side;
+            seen.add(key);
+
+            updateHandModel(side,source.hand,frame,referenceSpace);
+
+            const pinch=readPinch(frame,referenceSpace,source.hand);
+            const q=readPalmOrientation(frame,referenceSpace,source.hand,side);
+            const was=!!handPinchStates.get(key);
+
+            if(!pinch){
+                const missing=(handMissingFrames.get(key)||0)+1;
+                handMissingFrames.set(key,missing);
+
+                if(missing>5){
+                    if(was)endObjectGrab(key);
+                    handPinchStates.set(key,false);
+                }
+                continue;
+            }
+
+            handMissingFrames.set(key,0);
+
+            const pinching=was?
+                pinch.distance<PINCH_RELEASE:
+                pinch.distance<PINCH_START;
+
+            if(pinching&&!was){
+                const object=nearestGrabbable(pinch.position,.23);
+                if(object)beginObjectGrab(key,object,pinch.position,q);
+            }
+
+            if(pinching)moveObjectGrab(key,pinch.position,q);
+            if(!pinching&&was)endObjectGrab(key);
+
+            handPinchStates.set(key,pinching);
+        }
+    }
+
+    for(const key of Array.from(activeObjectGrabs.keys())){
+        if(!seen.has(key))endObjectGrab(key);
+    }
+
+    for(const [side,model] of handModels){
+        if(!seen.has("hand-"+side))model.visible=false;
+    }
+}
+
+/* OBJETOS INTERACTIVOS DE LAS ESTACIONES */
+
+function addPhysicalObject(station,def){
+    const object=document.createElement(def.type);
+    object.classList.add("grabbable");
+    object.dataset.originalColor=def.color;
+    object.dataset.label=def.label;
+
+    object.setAttribute("position",def.position);
+    object.setAttribute("color",def.color);
+
+    if(def.type==="a-box"){
+        object.setAttribute("width",def.width||.12);
+        object.setAttribute("height",def.height||.12);
+        object.setAttribute("depth",def.depth||.12);
+    }
+
+    if(def.type==="a-sphere"){
+        object.setAttribute("radius",def.size||.06);
+    }
+
+    if(def.type==="a-cylinder"){
+        object.setAttribute("radius",def.size||.045);
+        object.setAttribute("height",def.height||.14);
+        object.setAttribute("rotation",def.rotation||"0 0 0");
+    }
+
+    if(def.type==="a-cone"){
+        object.setAttribute("radius-bottom",def.size||.06);
+        object.setAttribute("height",def.height||.14);
+    }
+
+    if(def.type==="a-torus"){
+        object.setAttribute("radius",def.size||.07);
+        object.setAttribute("radius-tubular",def.tube||.018);
+        object.setAttribute("rotation",def.rotation||"90 0 0");
+    }
+
+    if(def.type==="a-dodecahedron"){
+        object.setAttribute("radius",def.size||.065);
+    }
+
+    station.appendChild(object);
+
+    physicsStates.set(object,{
+        velocity:V(),
+        radius:def.radius||.07,
+        grounded:false
+    });
+
+    return object;
+}
+
+function createGrabTestObjects(){
+    const sets={
+        electronics:[
+            {type:"a-box",label:"Módulo electrónico",position:"0.48 0.30 0.28",color:"#d5a83d",width:.13,height:.10,depth:.13,radius:.075},
+            {type:"a-cylinder",label:"Condensador",position:"0.25 0.38 0.28",color:"#547eaa",size:.045,height:.13,radius:.065},
+            {type:"a-sphere",label:"Componente",position:"0.68 0.35 0.25",color:"#b9d88c",size:.055,radius:.055},
+            {type:"a-box",label:"Placa",position:"0.48 0.23 0.43",color:"#36865a",width:.20,height:.035,depth:.14,radius:.11},
+            {type:"a-cylinder",label:"Bobina",position:"0.22 0.27 0.47",color:"#b77c45",size:.055,height:.07,radius:.07}
+        ],
+        mechanics:[
+            {type:"a-torus",label:"Engranaje grande",position:"0.48 0.32 0.20",color:"#b7c2ba",size:.09,tube:.025,radius:.12},
+            {type:"a-torus",label:"Engranaje pequeño",position:"0.22 0.28 0.34",color:"#d1b77c",size:.06,tube:.018,radius:.085},
+            {type:"a-cylinder",label:"Eje",position:"0.68 0.35 0.35",color:"#87969a",size:.035,height:.22,radius:.12},
+            {type:"a-box",label:"Bloque metálico",position:"0.45 0.27 0.43",color:"#788c82",width:.14,height:.12,depth:.14,radius:.09},
+            {type:"a-dodecahedron",label:"Pieza irregular",position:"0.18 0.36 0.15",color:"#a8a58c",size:.065,radius:.075}
+        ],
+        drawing:[
+            {type:"a-cylinder",label:"Lápiz",position:"0.48 0.34 0.20",color:"#d4b47c",size:.018,height:.28,rotation:"0 0 65",radius:.14},
+            {type:"a-box",label:"Goma",position:"0.23 0.25 0.35",color:"#e6c9bd",width:.10,height:.045,depth:.055,radius:.07},
+            {type:"a-cylinder",label:"Marcador",position:"0.70 0.30 0.36",color:"#3e6f55",size:.022,height:.19,rotation:"0 0 75",radius:.10},
+            {type:"a-sphere",label:"Bola de papel",position:"0.28 0.32 0.18",color:"#e2e0d2",size:.055,radius:.055},
+            {type:"a-box",label:"Bloque de dibujo",position:"0.62 0.25 0.15",color:"#d9d7c9",width:.13,height:.045,depth:.12,radius:.08}
+        ],
+        laboratory:[
+            {type:"a-sphere",label:"Muestra verde",position:"0.48 0.32 0.20",color:"#8ec9a0",size:.065,radius:.065},
+            {type:"a-sphere",label:"Muestra azul",position:"0.25 0.36 0.36",color:"#7bb9d1",size:.05,radius:.05},
+            {type:"a-cylinder",label:"Tubo de ensayo",position:"0.68 0.32 0.32",color:"#a7d6d0",size:.035,height:.18,radius:.10},
+            {type:"a-cone",label:"Matraz",position:"0.24 0.33 0.15",color:"#c2b47c",size:.07,height:.14,radius:.08},
+            {type:"a-dodecahedron",label:"Cristal",position:"0.68 0.30 0.15",color:"#a5d5b6",size:.065,radius:.07}
+        ],
+        recreation:[
+            {type:"a-sphere",label:"Bola de pinball",position:"0.48 0.38 0.20",color:"#e2e4ce",size:.045,radius:.045},
+            {type:"a-cylinder",label:"Pieza cilíndrica",position:"0.24 0.33 0.35",color:"#d9b45d",size:.045,height:.13,radius:.08},
+            {type:"a-box",label:"Cubo",position:"0.68 0.30 0.35",color:"#d36b55",width:.10,height:.10,depth:.10,radius:.075},
+            {type:"a-dodecahedron",label:"Poliedro",position:"0.25 0.35 0.15",color:"#77a6b7",size:.065,radius:.07},
+            {type:"a-torus",label:"Aro",position:"0.68 0.30 0.15",color:"#b6d28c",size:.065,tube:.018,radius:.09}
+        ]
+    };
+
+    for(const stationName of stations){
+        const station=document.querySelector("#"+stationName);
+        sets[stationName].forEach(def=>addPhysicalObject(station,def));
+    }
+}
+
+/* PAISAJES */
+
+let currentLandscape=0;
+
+function changeLandscape(index){
+    currentLandscape=(index+5)%5;
+    for(let i=0;i<5;i++){
+        document.querySelector("#landscape"+i)
+            .setAttribute("visible",i===currentLandscape);
+    }
+    document.querySelector("#customView").setAttribute("visible",false);
+    message("PAISAJE "+(currentLandscape+1));
+}
+
+function nextLandscape(){changeLandscape(currentLandscape+1);}
+function previousLandscape(){changeLandscape(currentLandscape-1);}
+
+document.querySelector("#nextButton").addEventListener("click",nextLandscape);
+document.querySelector("#previousButton").addEventListener("click",previousLandscape);
+document.querySelector("#next3D").addEventListener("click",nextLandscape);
+document.querySelector("#previous3D").addEventListener("click",previousLandscape);
+
+/* CARGA DE IMAGEN */
+
+let customImageURL=null;
+
+document.querySelector("#imageButton").addEventListener("click",()=>fileInput.click());
+
+fileInput.addEventListener("change",event=>{
+    const file=event.target.files[0];
+    if(!file||!file.type.startsWith("image/")){
+        message("ARCHIVO NO VÁLIDO");
+        return;
+    }
+
+    if(customImageURL)URL.revokeObjectURL(customImageURL);
+    customImageURL=URL.createObjectURL(file);
+
+    let img=document.querySelector("#customLandscape");
+    if(!img){
+        img=document.createElement("img");
+        img.id="customLandscape";
+        scene.querySelector("a-assets").appendChild(img);
+    }
+
+    img.onload=()=>{
+        document.querySelector("#customPlane").setAttribute("material",{
+            shader:"flat",src:"#customLandscape",side:"double"
+        });
+        for(let i=0;i<5;i++){
+            document.querySelector("#landscape"+i).setAttribute("visible",false);
+        }
+        document.querySelector("#customView").setAttribute("visible",true);
+        message("IMAGEN CARGADA");
+    };
+    img.src=customImageURL;
+});
+
+/* VR / MR */
+
+async function enterVR(){
+    try{
+        if(!navigator.xr){message("WEBXR NO DISPONIBLE");return;}
+        if(!await navigator.xr.isSessionSupported("immersive-vr")){
+            message("VR NO SOPORTADO");return;
+        }
+        await scene.enterVR();
+        message("MODO VR");
+    }catch(error){
+        console.error(error);
+        message("ERROR AL ENTRAR EN VR");
+    }
+}
+
+async function enterMR(){
+    try{
+        if(!navigator.xr){message("WEBXR NO DISPONIBLE");return;}
+        if(!await navigator.xr.isSessionSupported("immersive-ar")){
+            message("MR NO SOPORTADO");return;
+        }
+        await scene.enterAR();
+        message("MODO REALIDAD MIXTA");
+    }catch(error){
+        console.error(error);
+        message("ERROR AL ENTRAR EN MR");
+    }
+}
+
+document.querySelector("#vrButton").addEventListener("click",enterVR);
+document.querySelector("#mrButton").addEventListener("click",enterMR);
+
+/* CICLO PRINCIPAL */
+
+AFRAME.registerComponent("taller-xr-loop",{
+    tick:function(time,delta){
+        const dt=(delta||0)/1000;
+        updateObjectPhysics(dt);
+
+        if(!scene.is("vr-mode")&&!scene.is("ar-mode"))return;
+
+        try{
+            if(scene.is("vr-mode"))updateManipulation();
+            updateHybridObjectGrabbing();
+        }catch(error){
+            console.error("TALLER XR LOOP:",error);
+        }
+    }
+});
+
+scene.setAttribute("taller-xr-loop","");
+
+/* SESIONES XR */
+
+function configureXR(){
+    const xr=scene.renderer.xr;
+
+    xr.addEventListener("sessionstart",()=>{
+        const session=xr.getSession();
+        if(!session)return;
+
+        const hands=Array.from(session.inputSources).filter(s=>!!s.hand).length;
+        const controllers=Array.from(session.inputSources).filter(s=>!!s.gamepad).length;
+
+        console.info("TALLER XR 2.4",{
+            inputSources:session.inputSources.length,hands,controllers
+        });
+
+        const mode=session.environmentBlendMode;
+        room.setAttribute("visible",mode==="opaque");
+        handHud.setAttribute("visible",true);
+        message(mode==="opaque"?"REALIDAD VIRTUAL":"REALIDAD MIXTA");
+    });
+
+    xr.addEventListener("sessionend",()=>{
+        room.setAttribute("visible",true);
+
+        for(const key of Array.from(activeObjectGrabs.keys()))endObjectGrab(key);
+        for(const model of handModels.values())model.visible=false;
+
+        handPinchStates.clear();
+        previousTriggerStates.clear();
+        handMissingFrames.clear();
+        orientationCache.clear();
+
+        handHud.setAttribute("visible",false);
+        message("SESIÓN FINALIZADA");
+    });
+}
+
+/* INICIALIZACIÓN */
+
+scene.addEventListener("loaded",()=>{
+    loadTable();
+    createGrabTestObjects();
+    selectStation("electronics");
+    changeLandscape(0);
+    configureXR();
+    message("TALLER XR 2.4 LISTO");
+});
+
+})();
+</script>
+
+</body>
+</html>
